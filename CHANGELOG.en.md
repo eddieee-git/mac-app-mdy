@@ -2,6 +2,10 @@
 
 Details for each version are in [docs/releases](docs/releases) and [GitHub Releases](https://github.com/eddieee-git/mac-app-mdy/releases). 한국어: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.1 (2026-12-03)
+
+- Fixed Mdy refusing to open as "damaged" after downloading it on another Mac
+
 ## 0.1.0 (2026-11-25)
 
 - First public version

@@ -64,12 +64,19 @@ fi
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
-echo "▸ 서명 (${IDENTITY/#-/ad-hoc}, hardened runtime)"
-# hardened runtime 은 ad-hoc 서명에도 켜요: 다른 프로그램이 Mdy 안에 코드를 끼워 넣지 못하게.
-SIGN_OPTS=(--force --sign "$IDENTITY" --options runtime)
-[[ "$IDENTITY" != "-" ]] && SIGN_OPTS+=(--timestamp)
-codesign "${SIGN_OPTS[@]}" --entitlements QuickLook/QuickLook.entitlements "$QL"
-codesign "${SIGN_OPTS[@]}" "$APP"
+# ad-hoc 서명은 Gitty 처럼: hardened runtime 없이, 서명 조건은 번들 ID 로 고정.
+# (ad-hoc 서명에 hardened runtime 을 켜면 다른 Mac 에서 내려받았을 때 "손상되었다"며 열리지 않았어요.)
+# Apple 인증서(MDY_SIGN_IDENTITY)로 서명할 때만 hardened runtime 과 시각 도장을 붙여요(공증에 필요).
+if [[ "$IDENTITY" == "-" ]]; then
+  echo "▸ 서명 (ad-hoc)"
+  codesign --force --sign - --entitlements QuickLook/QuickLook.entitlements \
+    -r='designated => identifier "com.eddieee.Mdy.QuickLook"' "$QL"
+  codesign --force --sign - -r='designated => identifier "com.eddieee.Mdy"' "$APP"
+else
+  echo "▸ 서명 ($IDENTITY, hardened runtime)"
+  codesign --force --sign "$IDENTITY" --options runtime --timestamp --entitlements QuickLook/QuickLook.entitlements "$QL"
+  codesign --force --sign "$IDENTITY" --options runtime --timestamp "$APP"
+fi
 codesign --verify --strict "$APP"
 
 echo "✓ $APP"
