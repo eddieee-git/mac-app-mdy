@@ -35,7 +35,14 @@ final class TemplateStore: ObservableObject {
         let language = Loc.isEnglish ? "en" : "ko"
         guard let source = Bundle.main.url(forResource: language, withExtension: nil, subdirectory: "Templates"),
               let files = try? fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) else { return }
-        for file in files { try? fm.copyItem(at: file, to: folder.appendingPathComponent(file.lastPathComponent)) }
+        // 앱 안의 파일 이름은 ASCII 예요(Finder 가 한글 이름을 바꿔 써서 서명이 깨지므로). 보이는 이름은 names.json.
+        var names: [String: String] = [:]
+        if let data = try? Data(contentsOf: source.appendingPathComponent("names.json")),
+           let table = try? JSONDecoder().decode([String: String].self, from: data) { names = table }
+        for file in files where file.pathExtension.lowercased() == "md" {
+            let name = names[file.lastPathComponent] ?? file.deletingPathExtension().lastPathComponent
+            try? fm.copyItem(at: file, to: folder.appendingPathComponent(name).appendingPathExtension("md"))
+        }
     }
 
     static func name(of url: URL) -> String { url.deletingPathExtension().lastPathComponent }

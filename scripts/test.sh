@@ -23,6 +23,14 @@ else
     echo "(../mac-app 없음 — 건너뜀)"
 fi
 
+echo "▸ 앱에 들어가는 파일 이름 (ASCII 만)"
+if find Resources QuickLook | LC_ALL=C grep -q '[^ -~]'; then
+    find Resources QuickLook | LC_ALL=C grep '[^ -~]'
+    echo "✗ ASCII 가 아닌 파일 이름이 있어요. Finder 로 설치하면 서명이 깨져요"
+    exit 1
+fi
+echo "모두 ASCII 예요"
+
 echo "▸ 미리보기 JS 문법"
 for f in Resources/markdown.js Resources/highlight.js Resources/convert.js; do
     osascript -l JavaScript -e "new Function($(python3 -I -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read()))' "$f"))" >/dev/null \

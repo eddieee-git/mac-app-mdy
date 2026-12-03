@@ -64,6 +64,12 @@ fi
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
+# 앱 안 파일 이름은 ASCII 만: Finder 가 dmg 에서 복사할 때 한글 이름을 다른 유니코드 꼴(NFD)로 바꿔 써서
+# 서명이 깨지고, 다른 Mac 에서 "손상되었다"며 열리지 않아요 (0.1.0·0.1.1).
+if find "$APP" | LC_ALL=C grep -q '[^ -~]'; then
+  echo "✗ 앱 안에 ASCII 가 아닌 파일 이름이 있어요:"; find "$APP" | LC_ALL=C grep '[^ -~]'; exit 1
+fi
+
 # ad-hoc 서명은 Gitty 처럼: hardened runtime 없이, 서명 조건은 번들 ID 로 고정.
 # (ad-hoc 서명에 hardened runtime 을 켜면 다른 Mac 에서 내려받았을 때 "손상되었다"며 열리지 않았어요.)
 # Apple 인증서(MDY_SIGN_IDENTITY)로 서명할 때만 hardened runtime 과 시각 도장을 붙여요(공증에 필요).

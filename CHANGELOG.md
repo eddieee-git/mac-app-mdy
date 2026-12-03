@@ -2,6 +2,10 @@
 
 버전마다 자세한 내용은 [docs/releases](docs/releases)와 [GitHub 릴리스](https://github.com/eddieee-git/mac-app-mdy/releases)에 있어요. English: [CHANGELOG.en.md](CHANGELOG.en.md)
 
+## 0.1.2 (2026-12-03)
+
+- Finder로 설치하면 "손상되었다"며 열리지 않던 문제 고침 (앱 안 템플릿 파일 이름을 영문으로)
+
 ## 0.1.1 (2026-12-03)
 
 - 다른 Mac에서 내려받아 열 때 "손상되었다"며 열리지 않던 문제 고침

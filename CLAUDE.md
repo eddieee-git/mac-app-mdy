@@ -35,7 +35,8 @@ swift scripts/make_icon.swift <iconset> [docs/images/icon.png]   # 아이콘 다
 - **공통 파일**: `Sources/AppUpdater.swift`, `Sources/AppAbout.swift`는 `../mac-app/shared` 복사본. 여기서 고치지 않는다(l10n.py도 건드리지 않게 빼 두었다).
 - **업데이트 서명 키**: 비밀 키는 로그인 키체인 "Mdy Update Signing"(백업 `~/.config/mdy/update-signing.key`). 공개 키는 Info.plist `MdyUpdatePublicKey`.
   **읽어서 출력하거나 커밋하지 않는다.**
-- **앱 서명**: ad-hoc 서명에는 hardened runtime을 켜지 않는다(Gitty와 같게, 서명 조건은 번들 ID). 0.1.0에서 켰더니 다른 Mac에서 내려받으면 "손상되었다"며 열리지 않았다. hardened runtime은 Apple 인증서(`MDY_SIGN_IDENTITY`)로 서명할 때만.
+- **앱 안 파일 이름은 ASCII만**: Finder가 dmg에서 앱을 복사할 때 한글 파일 이름을 다른 유니코드 꼴(NFD)로 바꿔 써서 서명이 깨지고, 다른 Mac에서 "손상되었다"며 열리지 않았다(0.1.0·0.1.1, 템플릿 이름 때문). 템플릿은 `meeting.md` 같은 영문 이름 + `names.json`의 보이는 이름. `build.sh`와 `test.sh`가 ASCII가 아닌 이름을 막는다. 시험은 `ditto`·`cp`가 아니라 **Finder로 복사한 앱**으로 한다.
+- **앱 서명**: ad-hoc 서명은 Gitty와 같게(hardened runtime 없이, 서명 조건은 번들 ID). hardened runtime은 Apple 인증서(`MDY_SIGN_IDENTITY`)로 서명할 때만.
 - **GitHub에 올리기(push)와 새 버전 내기(release)는 하기 전에 꼭 사용자에게 확인받는다.**
 
 ## 공통 규칙과 다른 점 (이유)
