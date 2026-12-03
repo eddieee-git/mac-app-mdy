@@ -83,3 +83,24 @@ final class Navigator {
         pendingLines.removeValue(forKey: key(url))
     }
 }
+
+/// 창 위에 끌어다 놓은 문서 파일(.md·.txt)을 탭으로 엽니다.
+/// 이미지 같은 다른 파일은 여기서 다루지 않고 편집기의 끌어놓기(이미지 넣기)로 넘깁니다.
+@MainActor
+enum DocumentDrop {
+    nonisolated static let extensions: Set<String> = PreviewController.markdownExtensions.union(["txt", "text"])
+
+    static func documents(in pasteboard: NSPasteboard) -> [URL] {
+        let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+        return urls.filter { extensions.contains($0.pathExtension.lowercased()) }
+    }
+
+    /// 놓은 파일이 모두 문서면 열고 true. 문서가 아닌 파일이 섞여 있으면 아무것도 하지 않고 false.
+    static func open(from pasteboard: NSPasteboard) -> Bool {
+        let all = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+        let docs = all.filter { extensions.contains($0.pathExtension.lowercased()) }
+        guard !docs.isEmpty, docs.count == all.count else { return false }
+        for url in docs { Navigator.shared.open(url) }
+        return true
+    }
+}

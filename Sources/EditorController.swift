@@ -25,6 +25,8 @@ final class MdyTextView: NSTextView {
     }
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        // .md 같은 문서 파일은 글자로 넣지 않고 새 탭으로 엽니다.
+        if DocumentDrop.open(from: sender.draggingPasteboard) { return true }
         let point = convert(sender.draggingLocation, from: nil)
         let index = characterIndexForInsertion(at: point)
         if pasteHandler?(sender.draggingPasteboard, index) == true { return true }

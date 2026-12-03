@@ -6,6 +6,20 @@ import WebKit
 final class MdyWebView: WKWebView {
     var onFindAction: ((NSTextFinder.Action) -> Void)?
 
+    // 미리보기 위에 놓은 .md 파일은 탭으로 엽니다 (웹뷰는 파일을 놓아도 아무 일도 하지 않음).
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        DocumentDrop.documents(in: sender.draggingPasteboard).isEmpty ? super.draggingEntered(sender) : .copy
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        DocumentDrop.documents(in: sender.draggingPasteboard).isEmpty ? super.draggingUpdated(sender) : .copy
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if DocumentDrop.open(from: sender.draggingPasteboard) { return true }
+        return super.performDragOperation(sender)
+    }
+
     override func performTextFinderAction(_ sender: Any?) {
         let tag = (sender as? NSValidatedUserInterfaceItem)?.tag ?? NSTextFinder.Action.showFindInterface.rawValue
         onFindAction?(NSTextFinder.Action(rawValue: tag) ?? .showFindInterface)

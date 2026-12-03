@@ -103,6 +103,12 @@ private struct WelcomeView: View {
             .frame(width: 380)
         }
         .frame(height: 440)
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            let pasteboard = NSPasteboard(name: .drag)
+            guard DocumentDrop.open(from: pasteboard) else { return false }
+            WelcomeWindow.close()
+            return true
+        }
         .onAppear {
             recents = NSDocumentController.shared.recentDocumentURLs
             templates.reload()
