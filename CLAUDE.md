@@ -59,9 +59,8 @@ Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md`
   - **사용자의 다른 Mac(macOS 26.7.3, Apple 실리콘)에서 0.1.2가 열리는지는 아직 답을 못 받았다.** 거기에는 0.1.0/0.1.1이 깨진 채 있을 수 있다(휴지통 → 0.1.2 새로 설치 안내함).
 - **릴리스 뒤 고친 것(아직 릴리스 안 함)**: 창 위에 끌어다 놓은 `.md`·`.txt` 파일을 탭으로 열기(`DocumentDrop`, 편집기·미리보기·시작 창). 원래 편집기에 놓으면 경로 글자가 들어가고 미리보기·시작 창은 반응이 없었다. **실제로 끌어다 놓아 보는 확인은 아직 못 했다.**
 - 처음 작업한 Mac의 `/Applications/Mdy.app`은 위 수정이 들어간 개발 빌드(`./build.sh install`, 2026-12-03).
-- **다른 Mac에서 이어가기**: GitHub 저장소만 있으면 빌드·시험·개발 설치는 된다. 없는 것은 둘:
-  - `../mac-app`(STYLE.md, `shared/` 공통 파일)은 GitHub에 없는 로컬 저장소다. 없으면 `test.sh`가 공통 파일 비교를 건너뛴다. 이때 `AppUpdater.swift`·`AppAbout.swift`는 고치지 않는다.
-  - 업데이트 서명 키가 없으니 **릴리스(`release.sh`)는 처음 Mac에서만** 한다(키를 옮기려면 사용자가 직접).
+- **다른 Mac에서 이어가기**: 순서는 `../mac-app/CLAUDE.md`의 "다른 Mac에서 이어서 하기". 공통 규칙 `eddieee-git/mac-app`(비공개)을 이 폴더 옆 `../mac-app`에 같이 받아야 STYLE.md와 공통 파일 비교가 된다.
+  업데이트 서명 키는 GitHub에 없으니, 옮기기 전에는 **릴리스(`release.sh`)는 처음 Mac에서만** 한다(키 옮기기는 사용자가 직접).
 - **업데이트 서명 키**: 키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`(사용자가 따로 백업함).
 - **형제 앱**: `mac-app`이 세 앱(Epp · Gitty · Mdy) 기준으로 정리됐다(다른 세션, 2026-11-26). Mdy의 `AppAbout.swift`는 그 공통 목록이고 0.1.2에 들어 있다.
 - **실제 화면 확인**: Claude는 이 Mac 화면 접근 권한이 없어 창 UI를 눈으로 본 적이 없다. 동작은 `Tests/harness`(편집기), 브라우저 시험(미리보기 JS·CSP), 시스템 명령으로만 확인했다.
