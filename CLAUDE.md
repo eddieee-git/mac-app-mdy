@@ -51,23 +51,24 @@ swift scripts/make_icon.swift <iconset> [docs/images/icon.png]   # 아이콘 다
 
 Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md` → `CHANGELOG.md`·`CHANGELOG.en.md` 맨 위 → `./scripts/test.sh` → 커밋·main push → `./scripts/release.sh`.
 
-## 지금 상태 (2026-12-05)
+## 지금 상태 (2026-12-06)
 
+- **작업 Mac**: 2026-12-06부터 **이 Mac 한 대에서만** 작업한다(macOS 26.6.2, Apple 실리콘). 처음 작업한 Mac은 이제 없다.
+  `~/Developer`에 `Mdy`·`Epp`·`mac-app`을 받았다(Gitty는 아직 없음). `./scripts/test.sh` 전부 통과(공통 파일도 `mac-app/shared`와 같음), `./build.sh install`로 개발 빌드를 `/Applications/Mdy.app`에 설치했다.
+- **업데이트 서명 키**: 2026-12-06 사용자가 이 Mac에 옮겼다(키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`, 권한 600). `update-signing.swift public-key`가 `Resources/Info.plist`의 `MdyUpdatePublicKey`와 같고, 시험 파일 서명→검증도 통과. 이제 이 Mac에서 릴리스할 수 있다.
+  서명은 키체인에서만 읽는다. **`keygen`은 실행하지 않는다**(새 키가 생겨 기존 사용자가 업데이트를 못 받음).
 - **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.2** (dmg + .sig). 0.1.0·0.1.1은 Finder로 설치하면 "손상되었다"며 열리지 않는 문제가 있었다(앱 안 한글 템플릿 이름 → Finder가 NFD로 바꿔 서명이 깨짐). 0.1.2에서 고쳤다.
   - 0.1.1의 설명(hardened runtime 때문)은 틀린 진단이었고, 0.1.2 릴리스 노트와 위 "지켜야 할 것"에서 바로잡았다.
-  - 이 Mac(macOS 26.6.2)에서 GitHub의 0.1.2를 받아 **Finder로 복사**한 앱이 서명 정상, Firefox 격리 표시로 열면 보통 경고("Apple could not verify…", 그래도 열기 가능)까지 확인.
-  - **사용자의 다른 Mac(macOS 26.7.3, Apple 실리콘)에서 0.1.2가 열리는지는 아직 답을 못 받았다.** 거기에는 0.1.0/0.1.1이 깨진 채 있을 수 있다(휴지통 → 0.1.2 새로 설치 안내함).
+  - 처음 Mac에서 GitHub의 0.1.2를 받아 **Finder로 복사**한 앱이 서명 정상, Firefox 격리 표시로 열면 보통 경고("Apple could not verify…", 그래도 열기 가능)까지 확인.
+  - **사용자의 다른 Mac(macOS 26.7.3, Apple 실리콘)에서 0.1.2가 열리는지는 아직 답을 못 받았다.**
 - **릴리스 뒤 고친 것(아직 릴리스 안 함)**: 창 위에 끌어다 놓은 `.md`·`.txt` 파일을 탭으로 열기(`DocumentDrop`, 편집기·미리보기·시작 창). 원래 편집기에 놓으면 경로 글자가 들어가고 미리보기·시작 창은 반응이 없었다. **실제로 끌어다 놓아 보는 확인은 아직 못 했다.**
-- 처음 작업한 Mac의 `/Applications/Mdy.app`은 위 수정이 들어간 개발 빌드(`./build.sh install`, 2026-12-03).
-- **다른 Mac에서 이어가기**: 순서는 `../mac-app/CLAUDE.md`의 "다른 Mac에서 이어서 하기". 공통 규칙 `eddieee-git/mac-app`(비공개)을 이 폴더 옆 `../mac-app`에 같이 받아야 STYLE.md와 공통 파일 비교가 된다.
-  업데이트 서명 키는 GitHub에 없으니, 옮기기 전에는 **릴리스(`release.sh`)는 처음 Mac에서만** 한다(키 옮기기는 사용자가 직접).
-- **업데이트 서명 키**: 키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`(사용자가 따로 백업함).
 - **형제 앱**: `mac-app`이 세 앱(Epp · Gitty · Mdy) 기준으로 정리됐다(다른 세션, 2026-11-26). Mdy의 `AppAbout.swift`는 그 공통 목록이고 0.1.2에 들어 있다.
-- **실제 화면 확인**: Claude는 이 Mac 화면 접근 권한이 없어 창 UI를 눈으로 본 적이 없다. 동작은 `Tests/harness`(편집기), 브라우저 시험(미리보기 JS·CSP), 시스템 명령으로만 확인했다.
+- **실제 화면 확인**: 지금까지 창 UI를 눈으로 본 적이 없다. 동작은 `Tests/harness`(편집기), 브라우저 시험(미리보기 JS·CSP), 시스템 명령으로만 확인했다.
+  이 Mac 세션에는 화면 조작 도구(computer-use)가 있어서, 사용자가 허락하면 실제 창으로 확인할 수 있다.
 
 ## 남은 일
 
 1. 다른 Mac에서 0.1.2를 Firefox로 받아 Finder로 설치 → 보통 경고 → 그래도 열기로 열리는지 사용자 확인.
-2. 실제 창에서 확인 못 한 것: 툴바·사이드바·설정·시작 창 모양, 다른 앱에서 바뀐 파일 다시 불러오기, 이미지 끌어다 놓기, PDF·Word 내보내기, 프린트, Finder 훑어보기, 탭 여러 개.
+2. 실제 창에서 확인 못 한 것: 툴바·사이드바·설정·시작 창 모양, 다른 앱에서 바뀐 파일 다시 불러오기, 이미지 끌어다 놓기, PDF·Word 내보내기, 프린트, Finder 훑어보기, 탭 여러 개, 창에 `.md` 끌어다 놓기.
 3. README 스크린샷 `docs/images/main.png`(개인 내용이 안 보이게 사용자가 찍기), README 머리에 연결.
 4. Apple 공증은 하지 않는다(가족 규칙). 첫 실행 경고는 README·릴리스 노트로 안내.

@@ -129,6 +129,25 @@ struct TestMain {
         check("link missing file blocked", kind(LinkSafety.decide(dir.appendingPathComponent("nope.txt"))), "block")
         check("link folder opens (in Finder)", kind(LinkSafety.decide(dir)), "open")
 
+        // ── 끌어다 놓기: 문서 파일만 탭으로 열고, 이미지가 섞이면 예전처럼 편집기로 넘김
+        let dropPB = NSPasteboard(name: NSPasteboard.Name("mdy-test-drop"))
+        func dropped(_ names: [String]) -> NSPasteboard {
+            dropPB.clearContents()
+            dropPB.writeObjects(names.map { touch($0) as NSURL })
+            return dropPB
+        }
+        func docNames(_ names: [String]) -> String {
+            DocumentDrop.documents(in: dropped(names)).map(\.lastPathComponent).sorted().joined(separator: ",")
+        }
+        check("drop picks md/markdown/txt", docNames(["a.md", "b.MARKDOWN", "c.txt", "d.png"]), "a.md,b.MARKDOWN,c.txt")
+        check("drop image only → none", docNames(["pic.png"]), "")
+        check("drop mixed md+image falls through", "\(DocumentDrop.open(from: dropped(["a.md", "pic.png"])))", "false")
+        check("drop image falls through", "\(DocumentDrop.open(from: dropped(["pic.png"])))", "false")
+        dropPB.clearContents()
+        dropPB.setString("/tmp/a.md", forType: .string)
+        check("drop plain text path ignored", "\(DocumentDrop.open(from: dropPB))", "false")
+        dropPB.releaseGlobally()
+
         // ── git 기준 (cat-file)
         let repo = URL(fileURLWithPath: work + "/repo", isDirectory: true)
         try? FileManager.default.removeItem(at: repo)

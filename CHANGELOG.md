@@ -2,6 +2,10 @@
 
 버전마다 자세한 내용은 [docs/releases](docs/releases)와 [GitHub 릴리스](https://github.com/eddieee-git/mac-app-mdy/releases)에 있어요. English: [CHANGELOG.en.md](CHANGELOG.en.md)
 
+## 0.1.3 (2026-12-06)
+
+- 창 위에 끌어다 놓은 `.md`·`.txt` 파일을 탭으로 열기 (예전에는 편집기에 경로 글자가 들어감)
+
 ## 0.1.2 (2026-12-03)
 
 - Finder로 설치하면 "손상되었다"며 열리지 않던 문제 고침 (앱 안 템플릿 파일 이름을 영문으로)

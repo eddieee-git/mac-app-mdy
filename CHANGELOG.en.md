@@ -2,6 +2,10 @@
 
 Details for each version are in [docs/releases](docs/releases) and [GitHub Releases](https://github.com/eddieee-git/mac-app-mdy/releases). 한국어: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.3 (2026-12-06)
+
+- Dropping `.md` or `.txt` files onto a window opens them in tabs (it used to insert the file path into the editor)
+
 ## 0.1.2 (2026-12-03)
 
 - Fixed Mdy showing as "damaged" after installing it with Finder (template file names inside the app are now ASCII)
