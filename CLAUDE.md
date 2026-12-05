@@ -51,13 +51,17 @@ swift scripts/make_icon.swift <iconset> [docs/images/icon.png]   # 아이콘 다
 
 Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md` → `CHANGELOG.md`·`CHANGELOG.en.md` 맨 위 → `./scripts/test.sh` → 커밋·main push → `./scripts/release.sh`.
 
-## 지금 상태 (2026-12-03)
+## 지금 상태 (2026-12-05)
 
 - **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.2** (dmg + .sig). 0.1.0·0.1.1은 Finder로 설치하면 "손상되었다"며 열리지 않는 문제가 있었다(앱 안 한글 템플릿 이름 → Finder가 NFD로 바꿔 서명이 깨짐). 0.1.2에서 고쳤다.
   - 0.1.1의 설명(hardened runtime 때문)은 틀린 진단이었고, 0.1.2 릴리스 노트와 위 "지켜야 할 것"에서 바로잡았다.
   - 이 Mac(macOS 26.6.2)에서 GitHub의 0.1.2를 받아 **Finder로 복사**한 앱이 서명 정상, Firefox 격리 표시로 열면 보통 경고("Apple could not verify…", 그래도 열기 가능)까지 확인.
   - **사용자의 다른 Mac(macOS 26.7.3, Apple 실리콘)에서 0.1.2가 열리는지는 아직 답을 못 받았다.** 거기에는 0.1.0/0.1.1이 깨진 채 있을 수 있다(휴지통 → 0.1.2 새로 설치 안내함).
-- **이 Mac의 `/Applications/Mdy.app`은 0.1.0 개발 빌드**다(마지막 `./build.sh install` 시점). 최신으로 바꾸려면 앱 안 업데이트나 `./build.sh install`.
+- **릴리스 뒤 고친 것(아직 릴리스 안 함)**: 창 위에 끌어다 놓은 `.md`·`.txt` 파일을 탭으로 열기(`DocumentDrop`, 편집기·미리보기·시작 창). 원래 편집기에 놓으면 경로 글자가 들어가고 미리보기·시작 창은 반응이 없었다. **실제로 끌어다 놓아 보는 확인은 아직 못 했다.**
+- 처음 작업한 Mac의 `/Applications/Mdy.app`은 위 수정이 들어간 개발 빌드(`./build.sh install`, 2026-12-03).
+- **다른 Mac에서 이어가기**: GitHub 저장소만 있으면 빌드·시험·개발 설치는 된다. 없는 것은 둘:
+  - `../mac-app`(STYLE.md, `shared/` 공통 파일)은 GitHub에 없는 로컬 저장소다. 없으면 `test.sh`가 공통 파일 비교를 건너뛴다. 이때 `AppUpdater.swift`·`AppAbout.swift`는 고치지 않는다.
+  - 업데이트 서명 키가 없으니 **릴리스(`release.sh`)는 처음 Mac에서만** 한다(키를 옮기려면 사용자가 직접).
 - **업데이트 서명 키**: 키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`(사용자가 따로 백업함).
 - **형제 앱**: `mac-app`이 세 앱(Epp · Gitty · Mdy) 기준으로 정리됐다(다른 세션, 2026-11-26). Mdy의 `AppAbout.swift`는 그 공통 목록이고 0.1.2에 들어 있다.
 - **실제 화면 확인**: Claude는 이 Mac 화면 접근 권한이 없어 창 UI를 눈으로 본 적이 없다. 동작은 `Tests/harness`(편집기), 브라우저 시험(미리보기 JS·CSP), 시스템 명령으로만 확인했다.
