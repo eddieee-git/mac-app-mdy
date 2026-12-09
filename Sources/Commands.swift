@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 enum ViewMode: String, CaseIterable, Identifiable {
@@ -191,6 +192,11 @@ struct MdyCommands: Commands {
 
         // 보기 메뉴
         CommandGroup(before: .toolbar) {
+            // F5: 원본(디스크에서 다시 읽기)과 미리보기(다시 그리기)를 함께 새로 고쳐요. 어느 쪽에 포커스가 있어도 돼요.
+            Button(tr("새로 고침")) { session?.refresh() }
+                .keyboardShortcut(KeyEquivalent(Character(UnicodeScalar(NSF5FunctionKey)!)), modifiers: [])
+                .disabled(session == nil)
+            Divider()
             ForEach(ViewMode.allCases) { mode in
                 Button(tr("\(mode.title) 보기")) {
                     withAnimation(.easeInOut(duration: 0.2)) { viewMode?.wrappedValue = mode }

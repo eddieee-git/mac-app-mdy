@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-MDY_NONCE' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src * data: blob: file:; media-src * data: blob: file:; font-src data: https://cdn.jsdelivr.net; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-MDY_NONCE' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://cdn.jsdelivr.net; img-src * data: blob: file: mdy-file:; media-src * data: blob: file: mdy-file:; font-src data: https://cdn.jsdelivr.net; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <style>
@@ -599,6 +599,14 @@
       const display = el.classList.contains('math-display');
       el.replaceWith(document.createTextNode(display ? `$$${el.dataset.tex}$$` : `$${el.dataset.tex}$`));
     });
+    // 다이어그램 그림(SVG)은 그 안의 <style> 글자가 Word·RTF 에 그대로 찍혀서, 원래 Mermaid 글을 코드 블록으로 넣습니다.
+    root.querySelectorAll('.mermaid').forEach((el) => {
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      code.textContent = el.dataset.src ?? el.textContent;
+      pre.appendChild(code);
+      el.replaceWith(pre);
+    });
     root.querySelectorAll('.task-list-item > input').forEach((cb) => {
       cb.replaceWith(document.createTextNode(cb.checked ? '☑ ' : '☐ '));
     });
@@ -606,7 +614,7 @@
       root.querySelectorAll(selector).forEach((el) => { el.setAttribute('style', (el.getAttribute('style') || '') + ';' + style); });
     }
     root.querySelectorAll('[class]').forEach((el) => {
-      if (!el.matches('.katex, .katex *, .mermaid, .mermaid *')) el.removeAttribute('class');
+      if (!el.matches('.katex, .katex *')) el.removeAttribute('class');
     });
     return '<meta charset="utf-8"><div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#1f2328">' +
       root.innerHTML + '</div>';

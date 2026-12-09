@@ -73,8 +73,7 @@ struct ContentView: View {
         }
         .frame(minWidth: 560, minHeight: 320)
         .background(WindowAccessor { window in
-            window.tabbingIdentifier = "MdyDocuments"
-            window.tabbingMode = openInTabs ? .preferred : .automatic
+            DocumentTabs.configure(window, inTabs: openInTabs)
         })
         .sheet(isPresented: $showQuickOpen) {
             QuickOpenView(model: workspaceRoot.map(FolderModel.model(for:)))
@@ -224,7 +223,15 @@ struct ContentView: View {
         }
         let binding = $document
         session.editor.onChange = { binding.wrappedValue.text = $0 }
-        session.onExternalReload = { binding.wrappedValue.text = $0 }
+        // 다른 앱에서 바뀐 파일 다시 불러오기: 글을 바인딩으로 넣으면 SwiftUI 가 "수정됨"으로 표시해서,
+        // 닫을 때 디스크와 같은 내용인데도 저장할지 물어요. 파일 ▸ 되돌리기와 같은 revert 로 불러와요.
+        session.onExternalReload = { [weak session] text in
+            if let url = session?.fileURL, let file = NSDocumentController.shared.document(for: url),
+               let type = file.fileType, (try? file.revert(toContentsOf: url, ofType: type)) != nil {
+                return
+            }
+            binding.wrappedValue.text = text
+        }
         applyEditorSettings()
         applyPreviewSettings()
         session.preview.setFontSize(fontSize)
@@ -276,6 +283,29 @@ struct ContentView: View {
 }
 
 // MARK: - 창 설정 (탭으로 열기)
+
+/// 문서 창을 이미 열린 Mdy 문서 창의 탭으로 붙여요.
+/// WindowAccessor 는 창이 화면에 나온 뒤에 불려서, tabbingMode 를 바꿔도 AppKit 이 스스로 탭으로 합치지 않아요
+/// (설정의 "문서를 한 창의 탭으로 열기"가 켜져 있어도 문서마다 새 창이 떴음). 그래서 처음 한 번 직접 붙여요.
+@MainActor
+enum DocumentTabs {
+    static let identifier = "MdyDocuments"
+    private static let configured = NSHashTable<NSWindow>.weakObjects()
+
+    static func configure(_ window: NSWindow, inTabs: Bool) {
+        window.tabbingIdentifier = identifier
+        window.tabbingMode = inTabs ? .preferred : .automatic
+        guard !configured.contains(window) else { return }
+        configured.add(window)
+        guard inTabs, (window.tabbedWindows?.count ?? 1) <= 1 else { return }
+        let host = NSApp.orderedWindows.first { other in
+            other !== window && configured.contains(other) && other.isVisible && !other.isMiniaturized
+        }
+        guard let host else { return }
+        host.addTabbedWindow(window, ordered: .above)
+        window.makeKeyAndOrderFront(nil)
+    }
+}
 
 private struct WindowAccessor: NSViewRepresentable {
     let configure: (NSWindow) -> Void

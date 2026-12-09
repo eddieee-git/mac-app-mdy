@@ -145,6 +145,33 @@ final class DocumentSession: ObservableObject {
         onExternalReload?(text)
     }
 
+    /// 새로 고침(F5): 원본은 디스크에서 다시 읽고(저장하지 않은 수정이 있으면 먼저 물어요),
+    /// 미리보기는 페이지를 처음부터 다시 불러와 그림·다이어그램까지 다시 그려요.
+    func refresh() {
+        defer {
+            preview.reloadPage(scrollTo: editor.scrollPosition())
+            refreshGitBase()
+        }
+        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return }
+        let disk = MarkdownDocument.decode(data)
+        let current = editor.textView.string
+        if disk == current {
+            lastDiskText = disk
+            pendingDiskText = nil
+            externalConflict = false
+            return
+        }
+        if current != lastDiskText {
+            let alert = NSAlert()
+            alert.messageText = tr("저장하지 않은 수정이 있어요")
+            alert.informativeText = tr("디스크에 있는 내용으로 새로 고치면 이 창에서 고친 내용은 사라져요.")
+            alert.addButton(withTitle: tr("새로 고침"))
+            alert.addButton(withTitle: tr("취소"))
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+        }
+        reload(disk)
+    }
+
     /// 충돌 막대: 디스크 내용으로 다시 불러오기
     func reloadFromDisk() {
         if let text = pendingDiskText { reload(text) }

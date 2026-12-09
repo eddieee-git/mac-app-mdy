@@ -148,6 +148,26 @@ struct TestMain {
         check("drop plain text path ignored", "\(DocumentDrop.open(from: dropPB))", "false")
         dropPB.releaseGlobally()
 
+        // ── 미리보기 그림 주소 (mdy-file://)
+        let docDir = URL(fileURLWithPath: "/Users/me/메모 폴더", isDirectory: true)
+        let base = LocalFileScheme.baseURL(for: docDir)!
+        // 파일 경로는 Foundation 이 NFD 로 바꿀 수 있어요(APFS 는 두 꼴을 같은 이름으로 봐요). 그래서 글자는 NFC 로 맞춰 비교해요.
+        check("scheme base", "\(base.scheme!)://\(base.host!)\(base.path.precomposedStringWithCanonicalMapping)/", "mdy-file://local/Users/me/메모 폴더/")
+        let img = URL(string: "그림 1.png".addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)!, relativeTo: base)!
+        check("scheme relative image → file", LocalFileScheme.fileURL(from: img)?.path.precomposedStringWithCanonicalMapping ?? "nil", "/Users/me/메모 폴더/그림 1.png")
+        let up = URL(string: "../images/a.png", relativeTo: base)!
+        check("scheme parent folder → file", LocalFileScheme.fileURL(from: up)?.path ?? "nil", "/Users/me/images/a.png")
+        let link = URL(string: "other.md#%EC%A0%9C%EB%AA%A9", relativeTo: base)!
+        let linkFile = LocalFileScheme.fileURL(from: link)
+        check("scheme link keeps #fragment", "\(linkFile?.isFileURL ?? false) \(linkFile?.path.precomposedStringWithCanonicalMapping ?? "") \(linkFile?.fragment(percentEncoded: true) ?? "")",
+              "true /Users/me/메모 폴더/other.md %EC%A0%9C%EB%AA%A9")
+        let refreshed = LocalFileScheme.baseURL(for: docDir, generation: 3)!
+        check("scheme refresh host", refreshed.host ?? "", "local3")
+        check("scheme refresh → same file", LocalFileScheme.fileURL(from: URL(string: "a.png", relativeTo: refreshed)!)?.path.precomposedStringWithCanonicalMapping ?? "nil", "/Users/me/메모 폴더/a.png")
+        check("scheme other host ignored", "\(LocalFileScheme.fileURL(from: URL(string: "mdy-file://evil/etc/a.png")!) == nil) \(LocalFileScheme.fileURL(from: URL(string: "mdy-file://localx/a.png")!) == nil)", "true true")
+        check("scheme ignores https", "\(LocalFileScheme.fileURL(from: URL(string: "https://example.com/a.png")!) == nil)", "true")
+        check("scheme serves images only", "\(LocalFileScheme.allowedExtensions.contains("png")) \(LocalFileScheme.allowedExtensions.contains("md")) \(LocalFileScheme.allowedExtensions.contains("sh"))", "true false false")
+
         // ── git 기준 (cat-file)
         let repo = URL(fileURLWithPath: work + "/repo", isDirectory: true)
         try? FileManager.default.removeItem(at: repo)

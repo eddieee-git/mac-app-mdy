@@ -16,6 +16,7 @@ Mdy is a Markdown viewer and editor that opens with a double-click in Finder. Th
 | Resize panes | Drag the divider (drag to the edge to collapse, double-click for 1:1) |
 | Sidebar (outline · files · search) | ⌃⌘S or the sidebar button on the left of the toolbar |
 | Status bar (line/column, words, characters, changed lines) | ⌘/ |
+| Refresh (reload the source from disk and redraw the preview) | F5 (fn+F5 on laptops), **View → Refresh** |
 | Line numbers · changed lines · focus mode (⇧⌘J) · typewriter scrolling | **View** menu |
 | Fold / unfold headings | Click ▾ left of the source, ⌥⌘← / ⌥⌘→, all: ⌃⌥⌘← / ⌃⌥⌘→ |
 | Sync scrolling | ⌥⌘L or the toolbar button |
@@ -95,7 +96,7 @@ Edits are **saved automatically**, and ⌘S saves right away. ⌘Z undoes; to go
 
 - **File → Export as HTML…** (⇧⌘E): a single HTML file with styles
 - **File → Export as PDF…** (⌥⌘P), **Print…** (⌘P)
-- **File → Export as Word… / Export as RTF…**: a formatted document. Math becomes TeX text and diagram images are left out.
+- **File → Export as Word… / Export as RTF…**: a formatted document. Math becomes TeX text and diagrams become their Mermaid source in a code block.
 
 ## Supported syntax
 

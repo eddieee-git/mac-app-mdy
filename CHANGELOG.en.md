@@ -2,6 +2,14 @@
 
 Details for each version are in [docs/releases](docs/releases) and [GitHub Releases](https://github.com/eddieee-git/mac-app-mdy/releases). 한국어: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.4 (2026-12-09)
+
+- F5 to refresh (reload the source from disk and redraw the preview)
+- Fixed images next to the document showing as broken in the preview
+- Fixed documents opening in separate windows with "open as tabs" turned on
+- Fixed reloading a file changed by another app marking it as edited
+- Fixed CSS text appearing where diagrams were in Word and RTF export
+
 ## 0.1.3 (2026-12-06)
 
 - Dropping `.md` or `.txt` files onto a window opens them in tabs (it used to insert the file path into the editor)

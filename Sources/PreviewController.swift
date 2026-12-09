@@ -61,6 +61,10 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
     /// 미리보기의 다른 .md 문서 링크를 눌렀을 때
     var onOpenDocument: ((URL) -> Void)?
     private var pendingAnchor: String?
+    /// 새로 고침 횟수: 페이지 기준 주소에 넣어 그림을 다시 읽게 해요 (LocalFileScheme.baseURL)
+    private var reloadGeneration = 0
+    /// 다시 불러온 뒤 처음 그리고 나서 돌아갈 위치 (새로 고침)
+    private var pendingScroll: ScrollPosition?
 
     nonisolated static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn"]
 
@@ -83,6 +87,8 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
     private var zoom: Double = 1
     private var options: [String: Any] = [:]
 
+    private let localFiles = LocalFileScheme()
+
     override init() {
         let config = WKWebViewConfiguration()
         // 쿠키·캐시를 디스크에 남기지 않아요.
@@ -90,6 +96,8 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         let handler = ScriptMessageProxy()
         config.userContentController.add(handler, name: "mdy")
+        // 문서 폴더의 그림은 이 처리기로 읽어요(파일 주소로는 WebKit이 읽지 못함).
+        config.setURLSchemeHandler(localFiles, forURLScheme: LocalFileScheme.scheme)
         webView = MdyWebView(frame: .zero, configuration: config)
         super.init()
         handler.target = self
@@ -114,7 +122,16 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
         // 불러올 때마다 새 nonce: 이 값이 붙은 스크립트(앱이 넣은 것)만 실행돼요.
         let nonce = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         webView.loadHTMLString(Self.template.replacingOccurrences(of: "MDY_NONCE", with: nonce),
-                               baseURL: directory ?? Bundle.main.resourceURL)
+                               baseURL: directory.flatMap { LocalFileScheme.baseURL(for: $0, generation: reloadGeneration) } ?? Bundle.main.resourceURL)
+    }
+
+    /// 미리보기 페이지를 처음부터 다시 불러와요(새로 고침, F5). 그림·다이어그램을 다시 읽어 그리고,
+    /// 다 그린 뒤 `position`으로 돌아가요.
+    func reloadPage(scrollTo position: ScrollPosition?) {
+        pendingScroll = position
+        reloadGeneration += 1
+        didLoadTemplate = false
+        setFileURL(fileURL)
     }
 
     private var renderWork: DispatchWorkItem?
@@ -294,7 +311,7 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
     enum OfficeFormat { case word, rtf }
 
     /// Word(.docx)·RTF 로 내보내기. 다른 앱에 붙여 넣을 때와 같은 깔끔한 서식을 macOS 문서 변환기로 바꿔요.
-    /// (다이어그램 그림과 수식은 Word 에서 그릴 수 없어서 수식은 TeX 글자로, 다이어그램은 빠져요.)
+    /// (다이어그램 그림과 수식은 Word 에서 그릴 수 없어서 수식은 TeX 글자로, 다이어그램은 Mermaid 글을 코드 블록으로 넣어요.)
     func exportOffice(_ format: OfficeFormat) {
         guard let window = webView.window, isLoaded else { NSSound.beep(); return }
         richHTML(markdown: nil) { [weak self] html in
@@ -401,6 +418,10 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
                     self.pendingAnchor = nil
                     self.call("mdyScrollToAnchor", [anchor])
                 }
+                if self.pendingText == nil, let position = self.pendingScroll {
+                    self.pendingScroll = nil
+                    self.scroll(to: position)
+                }
                 self.flush()
             }
         }
@@ -417,7 +438,9 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         // 링크는 미리보기 안에서 이동하지 않고, 기본 앱(브라우저·Mdy 등)으로 엽니다.
-        if navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url {
+        if navigationAction.navigationType == .linkActivated, let link = navigationAction.request.url {
+            // 페이지 기준 주소가 mdy-file:// 라서 상대 경로 링크도 그렇게 와요. 실제 파일 주소로 바꿔요.
+            let url = LocalFileScheme.fileURL(from: link) ?? link
             // 다른 마크다운 문서는 Mdy 안에서 (탭으로) 열고, 나머지는 기본 앱으로
             if url.isFileURL, Self.markdownExtensions.contains(url.pathExtension.lowercased()), let open = onOpenDocument {
                 open(url)
