@@ -57,16 +57,17 @@ Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md`
   `~/Developer`에 `Mdy`·`Gitty`·`Epp`·`mac-app`이 다 있고, 세 앱의 업데이트 서명 키도 모두 이 Mac에 있으며 각 앱의 공개 키와 맞는 것을 확인했다(Gitty 0.2.4·Epp 0.1.9도 이 Mac에서 냄).
 - **업데이트 서명 키**: 키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`(권한 600). `update-signing.swift public-key`가 `Resources/Info.plist`의 `MdyUpdatePublicKey`와 같다.
   서명은 키체인에서만 읽는다. **`keygen`은 실행하지 않는다**(새 키가 생겨 기존 사용자가 업데이트를 못 받음).
-- **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.3** (2026-12-06, 이 Mac에서 처음 냄): 창 위에 끌어다 놓은 `.md`·`.txt`를 탭으로 열기.
-  - 확인함: 내려받은 dmg·.sig가 빌드와 SHA-256 같음, 업데이트 서명 검증, dmg 안 앱 서명 정상·유니버설.
-  - **앱 안 업데이트 확인함**: 설치돼 있던 0.1.2에서 "Check for Updates…" → 0.1.3이 받아져 설치·다시 실행됨(서명 정상, 훑어보기 0.1.3 등록).
+- **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.4** (2026-12-09): F5 새로 고침, 미리보기 로컬 그림·탭으로 열기·다시 불러오기 "수정됨"·Word 내보내기 다이어그램 고침.
+  - 확인함: 내려받은 dmg·.sig가 빌드와 SHA-256 같음, 업데이트 서명 검증, dmg 안 앱 서명 정상·유니버설·파일 이름 ASCII.
+  - **앱 안 업데이트 확인함**: 0.1.3 → "Check for Updates…" → 0.1.4 설치·다시 실행(서명 정상, 훑어보기 0.1.4). 0.1.2 → 0.1.3도 같은 방법으로 확인했었다.
   - 0.1.0·0.1.1은 Finder로 설치하면 "손상되었다"며 열리지 않았다(앱 안 한글 템플릿 이름 → Finder가 NFD로 바꿔 서명이 깨짐). 0.1.2에서 고쳤다. 0.1.1의 설명(hardened runtime 때문)은 틀린 진단이었다.
   - 사용자의 다른 Mac(macOS 26.7.3)에서 0.1.2가 열리는지는 답을 못 받았다.
+  - 릴리스 때 사용자의 커밋 안 한 변경(`README.en.md`, `images/`)은 `git stash`로 잠깐 치웠다가 되돌렸다(release.sh가 깨끗한 작업 폴더를 요구함). 그 변경은 사용자 것이라 커밋하지 않았다.
 - **끌어다 놓기(0.1.3)**: 판단 로직(문서만 열고, 이미지가 섞이면 예전처럼 편집기로)은 `Tests/harness`에 시험을 넣었다. **Finder에서 실제로 끌어다 놓아 보는 확인은 아직 못 했다**:
   2026-12-06에는 이 가상 머신에서 computer-use의 전체 화면 캡처가 "display unavailable"로 안 됐다. **macOS 27.2.1로 올린 뒤(2026-12-09)에는 전체 화면 조작이 된다**(F5 시험에 씀). 이제 끌어다 놓기도 시험할 수 있다.
 - **형제 앱**: `mac-app`이 세 앱(Epp · Gitty · Mdy) 기준으로 정리됐다. Mdy의 `AppAbout.swift`는 그 공통 목록.
 - **실제 화면 확인 (2026-12-06, computer-use app_* 도구, 개발 빌드)**: 시작 창(템플릿으로 새 문서), 툴바, 사이드바(개요), 설정 네 탭, 탭 여러 개, 다른 앱에서 바뀐 파일(충돌 막대 포함), PDF·Word 내보내기, 프린트 창, Finder 훑어보기(갤러리 보기)를 실제 창에서 봤다.
-  그때 찾아 고친 것(**아직 커밋·릴리스 안 함**, 다음 버전 0.1.4 후보):
+  그때 찾아 고친 것(**0.1.4로 냄**):
   - **미리보기 로컬 그림이 전부 깨짐**: `loadHTMLString(baseURL: 문서 폴더)`로는 WebKit이 그 폴더를 못 읽는다(단독 시험으로 확인, `loadFileURL`만 됨). → `LocalFileScheme`(`mdy-file://local/<폴더>/`를 기준 주소로, 그림·소리·영상 확장자만 내줌). 링크는 `decidePolicyFor`에서 파일 주소로 되돌린다. 원문 `src`는 그대로라 내보내기·복사는 영향 없음.
   - **문서가 탭이 아니라 새 창으로 열림**("탭으로 열기" 기본 켬인데도): `WindowAccessor`가 창이 뜬 뒤에 `tabbingMode`를 정해서 늦었다. → `DocumentTabs.configure`가 처음 한 번 기존 문서 창에 `addTabbedWindow`.
   - **다른 앱에서 바뀐 파일을 불러오면 "수정됨"으로 표시**(닫을 때 괜히 저장을 물음): 바인딩에 글을 넣어서. → `NSDocument.revert(toContentsOf:ofType:)`.
@@ -80,8 +81,7 @@ Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md`
 ## 남은 일
 
 1. 다른 Mac에서 0.1.2를 Firefox로 받아 Finder로 설치 → 보통 경고 → 그래도 열기로 열리는지 사용자 확인.
-2. 위 0.1.4 후보 수정 커밋·릴리스(사용자 확인 뒤).
-3. 실제 창에서 아직 못 본 것: Finder에서 창에 `.md`·그림 끌어다 놓기, 사이드바 파일·검색 탭(이제 전체 화면 조작이 되니 시험 가능).
-4. Finder 훑어보기에서 로컬 그림 보이게: `QLPreviewReply`의 `attachments`로 그림을 넘기고 `src`를 `cid:`로 바꾸기.
-5. README 스크린샷 `docs/images/main.png`(개인 내용이 안 보이게 사용자가 찍기), README 머리에 연결.
-6. Apple 공증은 하지 않는다(가족 규칙). 첫 실행 경고는 README·릴리스 노트로 안내.
+2. 실제 창에서 아직 못 본 것: Finder에서 창에 `.md`·그림 끌어다 놓기, 사이드바 파일·검색 탭(이제 전체 화면 조작이 되니 시험 가능).
+3. Finder 훑어보기에서 로컬 그림 보이게: `QLPreviewReply`의 `attachments`로 그림을 넘기고 `src`를 `cid:`로 바꾸기.
+4. README 스크린샷 `docs/images/main.png`(개인 내용이 안 보이게 사용자가 찍기), README 머리에 연결.
+5. Apple 공증은 하지 않는다(가족 규칙). 첫 실행 경고는 README·릴리스 노트로 안내.
