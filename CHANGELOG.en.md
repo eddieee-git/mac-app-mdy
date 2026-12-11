@@ -2,6 +2,11 @@
 
 Details for each version are in [docs/releases](docs/releases) and [GitHub Releases](https://github.com/eddieee-git/mac-app-mdy/releases). 한국어: [CHANGELOG.md](CHANGELOG.md)
 
+## 0.1.5 (2026-12-11)
+
+- Open and save subtitle files (`.srt`, `.vtt`)
+- Text files that aren't Markdown show in the preview as they are, line breaks included
+
 ## 0.1.4 (2026-12-09)
 
 - F5 to refresh (reload the source from disk and redraw the preview)

@@ -88,7 +88,7 @@ final class Navigator {
 /// 이미지 같은 다른 파일은 여기서 다루지 않고 편집기의 끌어놓기(이미지 넣기)로 넘깁니다.
 @MainActor
 enum DocumentDrop {
-    nonisolated static let extensions: Set<String> = PreviewController.markdownExtensions.union(["txt", "text"])
+    nonisolated static let extensions: Set<String> = PreviewController.markdownExtensions.union(["txt", "text", "srt", "vtt"])
 
     static func documents(in pasteboard: NSPasteboard) -> [URL] {
         let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []

@@ -8,6 +8,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# macOS 27 Command Line Tools에서 SwiftUI(@State)가 빌드되는 SDK 고르기 (scripts/sdk.sh는 zsh라 zsh로 실행해서 받아요)
+if [[ -z "${SDKROOT:-}" ]]; then
+    sdk="$(zsh -c 'source scripts/sdk.sh >&2; print -r -- "${SDKROOT:-}"')"
+    [[ -n "$sdk" ]] && export SDKROOT="$sdk"
+fi
+
 MODE="${1:-}"
 APP="build/Mdy.app"
 QL="$APP/Contents/PlugIns/MdyQuickLook.appex"

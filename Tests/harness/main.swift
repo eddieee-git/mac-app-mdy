@@ -139,7 +139,10 @@ struct TestMain {
         func docNames(_ names: [String]) -> String {
             DocumentDrop.documents(in: dropped(names)).map(\.lastPathComponent).sorted().joined(separator: ",")
         }
-        check("drop picks md/markdown/txt", docNames(["a.md", "b.MARKDOWN", "c.txt", "d.png"]), "a.md,b.MARKDOWN,c.txt")
+        check("drop picks md/markdown/txt/srt/vtt", docNames(["a.md", "b.MARKDOWN", "c.txt", "d.png", "e.srt", "f.vtt"]), "a.md,b.MARKDOWN,c.txt,e.srt,f.vtt")
+        check("plain text files", ["a.md", "b.markdown", "c.txt", "d.srt", "e.vtt", "f.log"].map { "\(PreviewController.isPlainText(URL(fileURLWithPath: "/x/" + $0)))" }.joined(separator: " "),
+              "false false true true true true")
+        check("untitled is markdown", "\(PreviewController.isPlainText(nil))", "false")
         check("drop image only → none", docNames(["pic.png"]), "")
         check("drop mixed md+image falls through", "\(DocumentDrop.open(from: dropped(["a.md", "pic.png"])))", "false")
         check("drop image falls through", "\(DocumentDrop.open(from: dropped(["pic.png"])))", "false")

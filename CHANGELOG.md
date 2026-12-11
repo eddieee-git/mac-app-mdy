@@ -2,6 +2,11 @@
 
 버전마다 자세한 내용은 [docs/releases](docs/releases)와 [GitHub 릴리스](https://github.com/eddieee-git/mac-app-mdy/releases)에 있어요. English: [CHANGELOG.en.md](CHANGELOG.en.md)
 
+## 0.1.5 (2026-12-11)
+
+- 자막 파일(`.srt`·`.vtt`) 열기·저장
+- 마크다운이 아닌 텍스트 파일은 미리보기에서 줄바꿈 그대로 보여 주기
+
 ## 0.1.4 (2026-12-09)
 
 - F5 새로 고침 (원본은 디스크에서 다시 읽고 미리보기는 다시 그리기)

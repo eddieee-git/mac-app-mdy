@@ -85,6 +85,7 @@ Edits are **saved automatically**, and ⌘S saves right away. ⌘Z undoes; to go
 - **Open Quickly** (⇧⌘O): open a file by typing a few letters of its name.
 - Click a `[another document](other.md)` link in the preview to open it (`other.md#heading` goes to that heading), and use **⌘[ / ⌘]** to go back and forward.
 - When another app (git, another editor) changes the file, Mdy reloads it. If you also have unsaved edits, a bar at the top lets you choose.
+- Text files that aren't Markdown (`.txt`, `.srt` and `.vtt` subtitles, and so on) open and save too. The preview shows them as they are, line breaks included, instead of reading them as Markdown.
 - Colors left of the source: green added · blue modified · red deleted. Documents in a git repository are compared with the last commit, others with the document as it was when opened.
 
 ### Templates

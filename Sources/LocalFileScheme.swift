@@ -53,7 +53,7 @@ final class LocalFileScheme: NSObject, WKURLSchemeHandler {
         }
         // 큰 그림도 화면이 멈추지 않게 읽기는 뒤에서 해요. task 는 다시 메인에서만 써요.
         nonisolated(unsafe) let task = task
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let data = try? Data(contentsOf: file, options: .mappedIfSafe)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.stopped.remove(id) == nil else { return }

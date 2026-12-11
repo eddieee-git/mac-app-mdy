@@ -3,11 +3,24 @@ import UniformTypeIdentifiers
 
 extension UTType {
     static let markdown = UTType(importedAs: "net.daringfireball.markdown", conformingTo: .plainText)
+    /// .srt 자막. macOS 에 정해진 종류가 없어서 Info.plist 에서 일반 텍스트로 선언해요.
+    static let subrip = UTType(importedAs: "com.eddieee.mdy.subrip", conformingTo: .plainText)
+    /// .vtt 자막 (macOS 가 아는 종류지만 일반 텍스트로 치지 않아서 따로 적어요)
+    static let webVTT = UTType("org.w3.webvtt") ?? UTType(importedAs: "org.w3.webvtt", conformingTo: .plainText)
+
+    /// 자막 파일 종류. 다른 앱이 .srt 를 다른 이름으로 선언했을 수도 있어서, 확장자로 찾은 종류도 함께 넣어요.
+    static var subtitles: [UTType] {
+        var types: [UTType] = [.subrip, .webVTT]
+        for ext in ["srt", "vtt"] {
+            if let t = UTType(filenameExtension: ext), !types.contains(t) { types.append(t) }
+        }
+        return types
+    }
 }
 
 struct MarkdownDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.markdown, .plainText] }
-    static var writableContentTypes: [UTType] { [.markdown, .plainText] }
+    static var readableContentTypes: [UTType] { [.markdown, .plainText] + UTType.subtitles }
+    static var writableContentTypes: [UTType] { [.markdown, .plainText] + UTType.subtitles }
 
     var text: String
 

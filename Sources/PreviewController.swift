@@ -112,6 +112,11 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
     /// 문서 파일 위치를 기준으로 상대 경로 이미지·링크를 해석합니다.
     func setFileURL(_ fileURL: URL?) {
         self.fileURL = fileURL
+        let plain = Self.isPlainText(fileURL)
+        if plain != isPlainText {
+            isPlainText = plain
+            if isLoaded { call("mdySetOptions", [["plain": plain]]) }
+        }
         let directory = fileURL?.deletingLastPathComponent()
         if didLoadTemplate && directory == baseDirectory { return }
         didLoadTemplate = true
@@ -170,7 +175,21 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
         options["bundled"] = Self.bundledLibraries
         options["strings"] = Self.pageStrings
         self.options = options
-        call("mdySetOptions", [options])
+        call("mdySetOptions", [pageOptions])
+    }
+
+    /// 마크다운이 아닌 파일(.txt·.srt·.vtt …)은 미리보기에서 해석하지 않고 줄바꿈 그대로 보여 줘요.
+    /// 제목 없는 새 문서는 마크다운으로 봐요.
+    nonisolated static func isPlainText(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        return !markdownExtensions.contains(url.pathExtension.lowercased())
+    }
+
+    private var isPlainText = false
+    private var pageOptions: [String: Any] {
+        var all = options
+        all["plain"] = isPlainText
+        return all
     }
 
     /// 다른 문서의 #제목 링크로 들어왔을 때 그 제목으로 이동합니다.
@@ -432,7 +451,7 @@ final class PreviewController: NSObject, ObservableObject, WKNavigationDelegate 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         isLoaded = true
         webView.pageZoom = CGFloat(zoom)
-        if !options.isEmpty { call("mdySetOptions", [options]) }
+        call("mdySetOptions", [pageOptions])
         flush()
     }
 

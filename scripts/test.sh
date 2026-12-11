@@ -3,6 +3,7 @@
 # 사용: ./scripts/test.sh
 set -e
 cd "$(dirname "$0")/.."
+source scripts/sdk.sh   # macOS 27 Command Line Tools에서 SwiftUI가 빌드되는 SDK 고르기
 
 echo "▸ 번역"
 missing=$(python3 -I scripts/l10n.py keys 2>/dev/null | grep -c '^빠짐' || true)

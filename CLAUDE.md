@@ -78,6 +78,14 @@ Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md`
   못 본 것: 사이드바 파일·검색 탭(배경에서 눌리지 않는 세그먼트), Finder에서 끌어다 놓기(전체 화면 조작 불가).
   알려진 제한: Word 내보내기에 그림이 들어가지 않음(macOS 변환기), Finder 훑어보기에서 로컬 그림이 깨짐(데이터 기반 HTML이라 파일을 못 읽음, 그림을 첨부로 넘겨야 함).
 
+- **텍스트·자막 파일(2026-12-11, 0.1.5로 냄)**: `.srt`(macOS에 종류가 없어 `com.eddieee.mdy.subrip`로 선언)·`.vtt`(`org.w3.webvtt`)를 열고 저장할 수 있게 함. 다른 앱이 .srt를 다른 UTI로 선언했을 때를 위해 `UTType.subtitles`에 확장자로 찾은 종류도 넣음.
+  마크다운 확장자(`PreviewController.markdownExtensions`)가 아닌 파일은 미리보기가 `plain` 옵션으로 해석 없이 빈 줄 단위 덩어리(`.mdy-plain`, 줄바꿈 그대로)로 보여 줌. 제목 없는 새 문서는 마크다운.
+  실제 창에서 확인함: .txt·.srt·.vtt 열기(탭), 미리보기 줄바꿈 유지·`#`/`<i>`를 해석 안 함, .vtt 고쳐 저장하면 .vtt 그대로, .md는 예전처럼 마크다운.
+  아직 그대로인 것: 텍스트 파일에도 원본 편집기의 마크다운 색칠·사이드바 개요(`#` 줄)·제목 접기가 나옴.
+- **macOS 27.2 Command Line Tools 빌드 문제(2026-12-11)**: 기본 SDK(MacOSX27.2)의 SwiftUI `@State`가 매크로가 되었는데 매크로 플러그인(SwiftUIMacros)이 Xcode에만 있어서 빌드가 안 됨.
+  → `scripts/sdk.sh`(Gitty에서 가져옴): 기본 SDK로 `@State`가 안 되면 설치된 SDK 중 되는 가장 새 것(지금 MacOSX26.5)을 SDKROOT로. test.sh는 source, build.sh(bash)는 zsh로 실행해 SDKROOT만 받음.
+  Command Line Tools가 옛 SDK를 지우면 다시 안 될 수 있음(그때는 Xcode 설치 또는 `@State` 대신 다른 저장 방식).
+
 ## 남은 일
 
 1. 다른 Mac에서 0.1.2를 Firefox로 받아 Finder로 설치 → 보통 경고 → 그래도 열기로 열리는지 사용자 확인.
