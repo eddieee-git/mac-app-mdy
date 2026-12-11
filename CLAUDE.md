@@ -51,13 +51,14 @@ swift scripts/make_icon.swift <iconset> [docs/images/icon.png]   # 아이콘 다
 
 Info.plist 버전(+`CFBundleVersion`) 올리기 → `docs/releases/v<버전>.md` → `CHANGELOG.md`·`CHANGELOG.en.md` 맨 위 → `./scripts/test.sh` → 커밋·main push → `./scripts/release.sh`.
 
-## 지금 상태 (2026-12-06)
+## 지금 상태 (2026-12-11)
 
 - **작업 Mac**: 2026-12-06부터 **이 Mac 한 대에서만** 작업한다(가상 머신, macOS 27.2.1, Apple 실리콘). 처음 작업한 Mac은 없앤다.
   `~/Developer`에 `Mdy`·`Gitty`·`Epp`·`mac-app`이 다 있고, 세 앱의 업데이트 서명 키도 모두 이 Mac에 있으며 각 앱의 공개 키와 맞는 것을 확인했다(Gitty 0.2.4·Epp 0.1.9도 이 Mac에서 냄).
 - **업데이트 서명 키**: 키체인 "Mdy Update Signing" + `~/.config/mdy/update-signing.key`(권한 600). `update-signing.swift public-key`가 `Resources/Info.plist`의 `MdyUpdatePublicKey`와 같다.
   서명은 키체인에서만 읽는다. **`keygen`은 실행하지 않는다**(새 키가 생겨 기존 사용자가 업데이트를 못 받음).
-- **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.4** (2026-12-09): F5 새로 고침, 미리보기 로컬 그림·탭으로 열기·다시 불러오기 "수정됨"·Word 내보내기 다이어그램 고침.
+- **배포**: GitHub `eddieee-git/mac-app-mdy`(공개). 최신 릴리스 **v0.1.5** (2026-12-11): 자막 파일(.srt·.vtt) 열기, 마크다운이 아닌 파일은 미리보기 줄바꿈 그대로. 그 전 v0.1.4(2026-12-09): F5 새로 고침, 미리보기 로컬 그림·탭으로 열기·다시 불러오기 "수정됨"·Word 내보내기 다이어그램 고침.
+  - 0.1.5 확인함: 내려받은 dmg·.sig가 빌드와 SHA-256 같음, 업데이트 서명 검증, dmg 안 앱 서명 정상·유니버설·파일 이름 ASCII. 0.1.4 → 0.1.5 앱 안 업데이트는 아직 안 해 봄.
   - 확인함: 내려받은 dmg·.sig가 빌드와 SHA-256 같음, 업데이트 서명 검증, dmg 안 앱 서명 정상·유니버설·파일 이름 ASCII.
   - **앱 안 업데이트 확인함**: 0.1.3 → "Check for Updates…" → 0.1.4 설치·다시 실행(서명 정상, 훑어보기 0.1.4). 0.1.2 → 0.1.3도 같은 방법으로 확인했었다.
   - 0.1.0·0.1.1은 Finder로 설치하면 "손상되었다"며 열리지 않았다(앱 안 한글 템플릿 이름 → Finder가 NFD로 바꿔 서명이 깨짐). 0.1.2에서 고쳤다. 0.1.1의 설명(hardened runtime 때문)은 틀린 진단이었다.
